@@ -1,0 +1,9 @@
+[package]
+name = "atto-studio-mcprs-contract"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "README contract tests for atto-studio-mcp.rs."
+
+[workspace]
+resolver = "2"

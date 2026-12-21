@@ -1,0 +1,27 @@
+// Illustrative sketch for atto-studio-mcp.rs: how an MCP tool exposed
+// by the studio could be declared in Atto. Design goal, not yet
+// executable.
+
+define pub module mcp as
+
+  // The JSON Schema subset a tool input may declare, kept small so
+  // the protocol surface stays reviewable.
+  define enum InputType as
+    StringType
+    IntType
+    BoolType
+  end
+
+  define class ToolInput as
+    string name: ""
+    InputType input_type: InputType.StringType
+    string description: ""
+  end
+
+  define class McpTool as
+    string name: ""
+    Vector<T=ToolInput> inputs
+    string description: ""
+  end
+
+end
