@@ -2,7 +2,48 @@
 
 Model Context Protocol integration for [Atto Studio](https://github.com/atto-studio).
 
-> Status: documentation/bootstrap only. All capabilities and tests below are proposed requirements, not verified implementations. No release or build instructions exist yet.
+> Status: local hardened scaffold of a Model Context Protocol client adapter, verified with a scripted mock transport and mock server. Nothing is published; remote CI and non-host platforms are NOT_EXECUTED.
+
+## Implementation status
+
+- Client/adapter for newline-delimited JSON-RPC 2.0 MCP messages with an argv-only stdio transport and deterministic scripted mock transport.
+- Tool descriptions and results are handled as untrusted data and never parsed as permissions or configuration.
+- Explicit caller-supplied `ToolScope` allowlist authorizes invocation; advertised server text cannot expand it.
+- Bounded frames, argument objects and result payloads; over-limit input is rejected.
+
+## Build and test
+
+Use a current stable Rust toolchain (verified with rustc/cargo 1.98.0):
+
+```sh
+cargo fmt --all -- --check
+cargo clippy --all-targets --all-features -- -D warnings
+cargo test --all-targets --all-features
+```
+
+## Verification record
+
+- Date: 2026-12-20
+- Platform: macOS 26.6.2 arm64 (Apple Silicon)
+- Toolchain: rustc 1.98.0 (88d9e12ae 2026-08-18), cargo 1.98.0 (797e8a9bc 2026-08-05)
+- Implementation revision: `e6b53e568716f2558fe312e3bff83c061e882037` (this README status update is the following documentation-only commit)
+- Source audit: no `LICENSE` file added (licensing pending); `#![forbid(unsafe_code)]`; crate lints deny `clippy::all` and `missing_docs`; shell-interpolation greps clean; `src` has no `unwrap`/`expect` (test code uses `expect` only in tests).
+- Evidence labels: `VERIFIED` = command executed locally with the stated outcome; `FAILED` = executed and failed (none at final verification); `NOT_EXECUTED` = not run or not available.
+
+| Check | Outcome |
+| --- | --- |
+| Formatting: `cargo fmt --all -- --check` | VERIFIED (pass) |
+| Lints: `cargo clippy --all-targets --all-features -- -D warnings` | VERIFIED (pass) |
+| Tests: `cargo test --all-targets --all-features` | VERIFIED (19 passed, 0 failed) |
+| GitHub Actions CI on remote runners | NOT_EXECUTED (workflow added; no remote run observed at verification time) |
+| Linux and Windows builds/tests | NOT_EXECUTED (not run) |
+
+## Known limitations and non-claims
+
+- This crate does not implement an MCP server and does not duplicate upstream server behavior.
+- No real external MCP server, stdio subprocess or network endpoint has been exercised; live interoperability is NOT_EXECUTED.
+- Cross-platform and remote GitHub Actions CI are NOT_EXECUTED.
+
 
 ## Scope and ownership
 
