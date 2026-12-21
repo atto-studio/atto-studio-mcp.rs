@@ -2,7 +2,7 @@
 
 Model Context Protocol integration for [Atto Studio](https://github.com/atto-studio).
 
-> Status: local hardened scaffold of a Model Context Protocol client adapter, verified with a scripted mock transport and mock server. Nothing is published; remote CI and non-host platforms are NOT_EXECUTED.
+> Status: local hardened scaffold of a Model Context Protocol client adapter, verified with a scripted mock transport and mock server. Nothing is published; Linux CI passed on GitHub Actions; Windows and other non-host platforms are NOT_EXECUTED.
 
 ## Implementation status
 
@@ -35,14 +35,14 @@ cargo test --all-targets --all-features
 | Formatting: `cargo fmt --all -- --check` | VERIFIED (pass) |
 | Lints: `cargo clippy --all-targets --all-features -- -D warnings` | VERIFIED (pass) |
 | Tests: `cargo test --all-targets --all-features` | VERIFIED (19 passed, 0 failed) |
-| GitHub Actions CI on remote runners | NOT_EXECUTED (workflow added; no remote run observed at verification time) |
-| Linux and Windows builds/tests | NOT_EXECUTED (not run) |
+| GitHub Actions CI on `ubuntu-latest` | VERIFIED (run 50699892435 passed for revision `5a168635aa196121a73a50f70b247a5047d89680`) |
+| Windows builds/tests | NOT_EXECUTED (no Windows runner configured) |
 
 ## Known limitations and non-claims
 
 - This crate does not implement an MCP server and does not duplicate upstream server behavior.
 - No real external MCP server, stdio subprocess or network endpoint has been exercised; live interoperability is NOT_EXECUTED.
-- Cross-platform and remote GitHub Actions CI are NOT_EXECUTED.
+- Linux CI passed on GitHub Actions; Windows and other non-host platforms are NOT_EXECUTED.
 
 
 ## Scope and ownership
