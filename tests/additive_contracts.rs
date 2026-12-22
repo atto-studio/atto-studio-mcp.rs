@@ -1,17 +1,17 @@
 //! Additive contract tests: boundaries and negative cases not covered by
 //! `tests/mcp.rs`. Public API only.
 
+use atto_studio_mcp::client::SUPPORTED_VERSIONS;
 use atto_studio_mcp::jsonrpc::{
     encode_error_response, encode_notification, encode_request, encode_result_response,
     parse_inbound, parse_notification_frame, parse_request_frame, Inbound, ResponseOutcome,
 };
-use atto_studio_mcp::client::SUPPORTED_VERSIONS;
 use atto_studio_mcp::tools::{validate_json_bounds, validate_tool_name};
 use atto_studio_mcp::transport::{validate_endpoint, Transport, MAX_ARGS, MAX_ARG_BYTES};
 use atto_studio_mcp::untrusted::{parse_tool_result, ContentBlock, ToolResult, UntrustedText};
 use atto_studio_mcp::{
-    CancelToken, Client, ClientConfig, McpError, MockServer, MockTool,
-    MockTransport, StdioTransport, ToolDef, ToolScope, MAX_MESSAGE_BYTES,
+    CancelToken, Client, ClientConfig, McpError, MockServer, MockTool, MockTransport,
+    StdioTransport, ToolDef, ToolScope, MAX_MESSAGE_BYTES,
 };
 use serde_json::json;
 
@@ -320,12 +320,11 @@ fn client_config_validation_and_cancel_token_sharing() {
     config().validate().expect("default config");
     assert_eq!(SUPPORTED_VERSIONS, &["2025-06-18", "2024-11-05"]);
     // Client does not implement Debug, so match instead of expect_err.
-    let assert_invalid = |bad: ClientConfig, label: &str| {
-        match Client::new(MockTransport::default(), bad) {
+    let assert_invalid =
+        |bad: ClientConfig, label: &str| match Client::new(MockTransport::default(), bad) {
             Ok(_) => panic!("{label} must be rejected"),
             Err(error) => assert_eq!(error.code(), "invalid_endpoint", "{label}"),
-        }
-    };
+        };
     let mut bad = config();
     bad.max_tools = 0;
     assert_invalid(bad, "zero max_tools");
