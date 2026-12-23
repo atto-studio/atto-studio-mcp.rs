@@ -19,6 +19,30 @@ fn config() -> ClientConfig {
     ClientConfig::default()
 }
 
+/// An absolute program path that exists on the host platform.
+fn absolute_program() -> std::path::PathBuf {
+    #[cfg(windows)]
+    {
+        std::path::PathBuf::from(r"C:\Windows\System32\cmd.exe")
+    }
+    #[cfg(not(windows))]
+    {
+        std::path::PathBuf::from("/bin/true")
+    }
+}
+
+/// An absolute program path that does not exist on the host platform.
+fn missing_program() -> std::path::PathBuf {
+    #[cfg(windows)]
+    {
+        std::path::PathBuf::from(r"C:\definitely\not\a\real\program.exe")
+    }
+    #[cfg(not(windows))]
+    {
+        std::path::PathBuf::from("/definitely/not/a/real/program")
+    }
+}
+
 fn initialized_client(tools: Vec<MockTool>) -> Client<MockServer> {
     let mut client = Client::new(MockServer::new(tools), config()).expect("client");
     client.initialize().expect("initialize");
@@ -546,33 +570,19 @@ fn error_sanitization_and_mock_transport_boundaries() {
 
 #[test]
 fn endpoint_validation_boundaries_and_spawn_failure() {
-    validate_endpoint(std::path::Path::new("/bin/true"), &[]).expect("empty args ok");
-    validate_endpoint(
-        std::path::Path::new("/bin/true"),
-        &vec!["x".to_owned(); MAX_ARGS],
-    )
-    .expect("64 args ok");
+    validate_endpoint(&absolute_program(), &[]).expect("empty args ok");
+    validate_endpoint(&absolute_program(), &vec!["x".to_owned(); MAX_ARGS]).expect("64 args ok");
     assert_eq!(
-        validate_endpoint(
-            std::path::Path::new("/bin/true"),
-            &vec!["x".to_owned(); MAX_ARGS + 1]
-        )
-        .expect_err("65 args")
-        .code(),
+        validate_endpoint(&absolute_program(), &vec!["x".to_owned(); MAX_ARGS + 1])
+            .expect_err("65 args")
+            .code(),
         "invalid_endpoint"
     );
-    validate_endpoint(
-        std::path::Path::new("/bin/true"),
-        &["x".repeat(MAX_ARG_BYTES)],
-    )
-    .expect("4096-byte arg ok");
+    validate_endpoint(&absolute_program(), &["x".repeat(MAX_ARG_BYTES)]).expect("4096-byte arg ok");
     assert_eq!(
-        validate_endpoint(
-            std::path::Path::new("/bin/true"),
-            &["x".repeat(MAX_ARG_BYTES + 1)],
-        )
-        .expect_err("4097-byte arg")
-        .code(),
+        validate_endpoint(&absolute_program(), &["x".repeat(MAX_ARG_BYTES + 1)],)
+            .expect_err("4097-byte arg")
+            .code(),
         "invalid_endpoint"
     );
     assert_eq!(
@@ -583,7 +593,7 @@ fn endpoint_validation_boundaries_and_spawn_failure() {
     );
     // Spawning a nonexistent absolute program is a transport error, not a panic.
     assert_eq!(
-        StdioTransport::new(std::path::Path::new("/definitely/not/a/real/program"), &[])
+        StdioTransport::new(&missing_program(), &[])
             .expect_err("spawn failure")
             .code(),
         "transport"
