@@ -7,7 +7,19 @@
 
 const README_H1: &str = "# atto-studio-mcp.rs";
 
-const REQUIRED_SECTIONS: &[&str] = &["Scope and ownership", "Planned capabilities", "Security and correctness requirements", "Initial acceptance criteria", "Dependencies and integration", "Roadmap", "Contributing and licensing", ];
+const REQUIRED_SECTIONS: &[&str] = &[
+    "Implementation status",
+    "Build and test",
+    "Verification record",
+    "Known limitations and non-claims",
+    "Scope and ownership",
+    "Planned capabilities",
+    "Security and correctness requirements",
+    "Initial acceptance criteria",
+    "Dependencies and integration",
+    "Roadmap",
+    "Contributing and licensing",
+];
 
 fn read_readme() -> String {
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/README.md");
@@ -51,8 +63,7 @@ fn required_sections_exist_in_order() {
 fn there_are_no_unlisted_sections() {
     let titles = h2_titles(&read_readme());
     assert_eq!(
-        titles,
-        REQUIRED_SECTIONS,
+        titles, REQUIRED_SECTIONS,
         "the ## section list must match REQUIRED_SECTIONS exactly"
     );
 }
