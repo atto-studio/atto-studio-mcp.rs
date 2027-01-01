@@ -44,6 +44,7 @@ pub mod client;
 pub mod error;
 pub mod jsonrpc;
 pub mod mock_server;
+mod strict_json;
 pub mod tools;
 pub mod transport;
 pub mod untrusted;

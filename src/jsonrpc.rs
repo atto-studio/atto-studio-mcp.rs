@@ -77,7 +77,7 @@ pub struct RequestFrame {
 /// [`McpError::Protocol`] when the frame is not a JSON-RPC 2.0 request with an
 /// integer id.
 pub fn parse_request_frame(raw: &str) -> Result<RequestFrame, McpError> {
-    let value: Value = serde_json::from_str(raw).map_err(|_| McpError::MalformedJson)?;
+    let value: Value = crate::strict_json::parse(raw).map_err(|_| McpError::MalformedJson)?;
     let object = value.as_object().ok_or(McpError::Protocol {
         reason: "frame is not an object",
     })?;
@@ -103,7 +103,7 @@ pub fn parse_request_frame(raw: &str) -> Result<RequestFrame, McpError> {
 /// Returns [`McpError::MalformedJson`] for invalid JSON and
 /// [`McpError::Protocol`] when the frame is not a notification.
 pub fn parse_notification_frame(raw: &str) -> Result<(String, Option<Value>), McpError> {
-    let value: Value = serde_json::from_str(raw).map_err(|_| McpError::MalformedJson)?;
+    let value: Value = crate::strict_json::parse(raw).map_err(|_| McpError::MalformedJson)?;
     let object = value.as_object().ok_or(McpError::Protocol {
         reason: "frame is not an object",
     })?;
@@ -125,7 +125,7 @@ pub fn parse_notification_frame(raw: &str) -> Result<(String, Option<Value>), Mc
 /// member, a non-integer id, or a frame that is neither a response, a
 /// notification nor a request.
 pub fn parse_inbound(raw: &str) -> Result<Inbound, McpError> {
-    let value: Value = serde_json::from_str(raw).map_err(|_| McpError::MalformedJson)?;
+    let value: Value = crate::strict_json::parse(raw).map_err(|_| McpError::MalformedJson)?;
     let object = value.as_object().ok_or(McpError::Protocol {
         reason: "frame is not an object",
     })?;
@@ -290,4 +290,17 @@ fn parse_error_object(member: Option<&Value>) -> Result<ResponseOutcome, McpErro
         }
     }
     Ok(ResponseOutcome::Error { code, message })
+}
+
+#[test]
+fn rejects_ambiguous_frames_before_routing() {
+    assert!(parse_inbound(r#"{"jsonrpc":"2.0","id":1,"\u0069d":2,"result":{}}"#).is_err());
+    assert!(parse_request_frame(
+        r#"{"jsonrpc":"2.0","id":1,"method":"a","params":{"tool":"a","tool":"b"}}"#
+    )
+    .is_err());
+    assert!(parse_notification_frame(
+        r#"{"jsonrpc":"2.0","method":"a","method":"b"}"#
+    )
+    .is_err());
 }
