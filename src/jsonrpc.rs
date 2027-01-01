@@ -299,8 +299,5 @@ fn rejects_ambiguous_frames_before_routing() {
         r#"{"jsonrpc":"2.0","id":1,"method":"a","params":{"tool":"a","tool":"b"}}"#
     )
     .is_err());
-    assert!(parse_notification_frame(
-        r#"{"jsonrpc":"2.0","method":"a","method":"b"}"#
-    )
-    .is_err());
+    assert!(parse_notification_frame(r#"{"jsonrpc":"2.0","method":"a","method":"b"}"#).is_err());
 }
