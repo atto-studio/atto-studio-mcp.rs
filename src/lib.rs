@@ -25,7 +25,7 @@
 //!     std::path::Path::new("/usr/local/bin/atto-mcp"),
 //!     &["--stdio".to_owned()],
 //! )?;
-//! let mut client = Client::new(transport, ClientConfig::default());
+//! let mut client = Client::new(transport, ClientConfig::default())?;
 //! client.initialize()?;
 //! client.discover_tools()?;
 //! let scope = ToolScope::new(["read_file"])?;
@@ -44,6 +44,7 @@ pub mod client;
 pub mod error;
 pub mod jsonrpc;
 pub mod mock_server;
+mod strict_json;
 pub mod tools;
 pub mod transport;
 pub mod untrusted;
